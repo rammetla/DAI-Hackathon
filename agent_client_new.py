@@ -414,7 +414,7 @@ class AgentFrameworkClient:
         """
         logger.info("Invoking EXISTING ExecutionAgent")
         
-        response_text = self._invoke_agent("ExecutionAgent", "2", discharge_plan)
+        response_text = self._invoke_agent("ExecutionAgent", "1", discharge_plan)
         response_json = self._parse_json_response(response_text, "ExecutionAgent")
         
         return response_json
