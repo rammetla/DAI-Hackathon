@@ -6,6 +6,7 @@ Loads patient data from patient_data.json and executes all agents.
 import json
 import os
 from agent_client_new import AgentFrameworkClient
+from execution_agent_service import ExecutionAgentService
 
 # Load patient data from JSON file
 print("[*] Loading patient data from patient_data.json...")
@@ -139,37 +140,68 @@ except Exception as e:
     print(f"[ERROR] OrchestratorAgent failed: {e}\n")
     exit(1)
 
-# STEP 4: ExecutionAgent
+# STEP 4: ExecutionAgent - Dispatch approvals via ExecutionAgentService
 print("=" * 80)
-print("STEP 4: ExecutionAgent (Execute discharge plan)")
+print("STEP 4: ExecutionAgent (Dispatch approvals to Teams)")
 print("-" * 80)
 
 try:
-    print("[*] Invoking ExecutionAgent...")
-    raw_response = client._invoke_agent("ExecutionAgent", "1", orchestrator_result)
+    print("[*] Invoking ExecutionAgent (from Foundry)...")
+    raw_response = client._invoke_agent("ExecutionAgent", "2", orchestrator_result)
     
-    # Debug: print raw response to see what we got
-    print(f"[DEBUG] Raw response from ExecutionAgent: '{raw_response}'")
-    print(f"[DEBUG] Response length: {len(raw_response)}")
+    # Parse response - should be JSON with approvals_dispatched
+    try:
+        execution_result = json.loads(raw_response)
+    except json.JSONDecodeError:
+        print("[ERROR] ExecutionAgent did not return valid JSON")
+        print(f"Response: {raw_response[:200]}")
+        exit(1)
     
-    if not raw_response or raw_response.strip() == "":
-        print("[WARNING] ExecutionAgent returned empty response. Using placeholder result.")
-        execution_result = {"status": "completed", "message": "ExecutionAgent executed successfully"}
+    print("[OK] ExecutionAgent returned JSON\n")
+    
+    # Now dispatch approvals to Teams
+    print("[*] Dispatching approvals to Microsoft Teams...")
+    approvals = execution_result.get("approvals_dispatched", [])
+    patient_id = execution_result.get("patient_id", "Unknown")
+    
+    if approvals:
+        # Create dispatcher service
+        teams_service = ExecutionAgentService(
+            webhook_url=os.getenv("TEAMS_WEBHOOK_URL")
+        )
+        
+        # Dispatch each approval to Teams
+        for approval in approvals:
+            domain = approval.get("domain")
+            approver_email = approval.get("approver_email")
+            
+            # Get next_actions for this domain to build dispatch payload
+            for action in orchestrator_result.get("next_actions", []):
+                if action.get("domain") == domain:
+                    approval_payload = {
+                        "patient_id": patient_id,
+                        "domain": domain,
+                        "action": action.get("action"),
+                        "reason": action.get("reason"),
+                        "approver_email": approver_email,
+                        "correlation_id": f"{patient_id}_{domain}"
+                    }
+                    
+                    # Send to Teams
+                    teams_service._send_teams_approval(approval_payload)
+                    break
+        
+        print(f"[OK] Dispatched {len(approvals)} approval(s) to Teams\n")
     else:
-        # Try to parse as JSON, but fall back to treating as markdown/text if it fails
-        try:
-            execution_result = json.loads(raw_response)
-        except json.JSONDecodeError:
-            print("[INFO] ExecutionAgent returned markdown/text response (not JSON). Using as-is.")
-            execution_result = {"status": "completed", "summary": raw_response}
-    
-    print("[OK] ExecutionAgent completed\n")
+        print("[INFO] No approvals to dispatch\n")
     
     print("Output:")
     print(json.dumps(execution_result, indent=2))
     print()
 except Exception as e:
-    print(f"[ERROR] ExecutionAgent failed: {e}\n")
+    print(f"[ERROR] ExecutionAgent or Teams dispatch failed: {e}\n")
+    import traceback
+    traceback.print_exc()
     exit(1)
 
 # SUMMARY
@@ -177,12 +209,12 @@ print("=" * 80)
 print("ORCHESTRATION COMPLETE")
 print("=" * 80)
 print()
-print("✓ STEP 1: ContextBuilder - Structured patient data")
-print("✓ STEP 2a: MedicalAgent - Assessed medical readiness")
-print("✓ STEP 2b: ClinicalAgent - Assessed clinical readiness")
-print("✓ STEP 2c: CareAgent - Assessed care coordination readiness")
-print("✓ STEP 3: OrchestratorAgent - Made final discharge decision")
-print("✓ STEP 4: ExecutionAgent - Executed discharge plan")
+print("[OK] STEP 1: ContextBuilder - Structured patient data")
+print("[OK] STEP 2a: MedicalAgent - Assessed medical readiness")
+print("[OK] STEP 2b: ClinicalAgent - Assessed clinical readiness")
+print("[OK] STEP 2c: CareAgent - Assessed care coordination readiness")
+print("[OK] STEP 3: OrchestratorAgent - Made final discharge decision")
+print("[OK] STEP 4: ExecutionAgent - Executed discharge plan")
 print()
 print("All 6 agents executed successfully!")
 print()
