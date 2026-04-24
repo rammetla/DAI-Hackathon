@@ -43,7 +43,7 @@ azure-functions-core-tools/
 func/
 
 # Local settings
-local.settings.json
+# local.settings.json
 
 # Secrets and credentials
 *.key

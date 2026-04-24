@@ -71,6 +71,15 @@ DAI-Orchestration/
 └── README.md                       # This file
 ```
 
+## Setup
+
+1. Copy `local.settings.template.json` to `local.settings.json`
+2. Fill in the placeholders with your Azure credentials:
+   - FOUNDRY_ENDPOINT: AI Foundry project endpoint
+   - TEAMS_WEBHOOK_URL: Microsoft Teams webhook URL
+   - AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, AZURE_TENANT_ID: Azure service principal credentials
+   - EventHubConnection: Event Hub connection string
+
 ### File Descriptions
 
 | File | Purpose |
