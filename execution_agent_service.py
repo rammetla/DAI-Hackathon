@@ -377,11 +377,21 @@ class ExecutionAgentService:
             "potentialAction": [
                 {
                     "@type": "OpenUri",
-                    "name": "Review in Portal",
+                    "name": "Mark as Complete",
                     "targets": [
                         {
                             "os": "default",
-                            "uri": f"https://your-portal.com/approval/{correlation_id}"
+                            "uri": f"https://your-portal.com/approval/{correlation_id}?action=complete"
+                        }
+                    ]
+                },
+                {
+                    "@type": "OpenUri",
+                    "name": "In Progress",
+                    "targets": [
+                        {
+                            "os": "default",
+                            "uri": f"https://your-portal.com/approval/{correlation_id}?action=in_progress"
                         }
                     ]
                 }
