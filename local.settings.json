@@ -1,0 +1,18 @@
+{
+  "IsEncrypted": true,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "FUNCTIONS_WORKER_RUNTIME_VERSION": "3.11",
+    "FOUNDRY_ENDPOINT": "https://dai-agent.services.ai.azure.com/api/projects/DAI-Solution",
+    "TEAMS_WEBHOOK_URL": "https://capgemini.webhook.office.com/webhookb2/f3b6c657-4666-4d03-9567-ea62b1ab1c09@76a2ae5a-9f00-4f6b-95ed-5d33d77c4d61/IncomingWebhook/b17c580d4ca7443ea54fb697199350fe/32d40d1e-d2d9-4aa0-b67a-64fed9f00518/V2SXwNLr8wW8Z4ZGZyM1wBjwRgMiwOxMWXVjDJrsQIsCg1",
+    
+    "AZURE_TENANT_ID": "baf5b083-4c53-493a-8af7-a6ae9812014c",
+    "AZURE_CLIENT_ID": "af56df3f-f3d3-4d6e-bc2b-6b0f2118dc36",
+    "AZURE_CLIENT_SECRET": "Byi8Q~RRR05gCoHDqD.h2sYkAgEt3Qd4b2vYwbQO",
+    "EventHubConnection": "Endpoint=sb://<namespace>.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<key>"
+  },
+  "ConnectionStrings": {
+    "EventHubConnection": "Endpoint=sb://<sample1>.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<key>"
+  }
+}
